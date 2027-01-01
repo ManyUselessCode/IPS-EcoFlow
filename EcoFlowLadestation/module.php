@@ -6,7 +6,7 @@ require_once __DIR__ . '/../libs/EcoGeraet.php';
 
 /**
  * EcoFlow PowerPulse. Zwei Bauarten:
- * - PowerPulse 1 (C10…): meldet sich nur über den PowerOcean (209/8), Befehle 209/99 und 209/100.
+ * - PowerPulse 1 (C10…, AC31…): meldet sich nur über den PowerOcean (209/8), Befehle 209/99 und 209/100.
  * - PowerPulse 2 (C37…): eigene Meldungen (2/33, 2/34, 241/44) und über den PowerOcean (241/3, 241/33),
  *   Befehle 241/100 und 241/102 über den PowerOcean.
  */

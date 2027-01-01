@@ -75,9 +75,9 @@ class EcoFlowPowerOcean extends IPSModuleStrict
             $felder['PV' . $i] = ['f', 'PV ' . $i . ' Leistung', 40 + 3 * $i, self::wert('W', 0, 'solar-panel')];
             $felder['PV' . $i . 'Spannung'] = ['f', 'PV ' . $i . ' Spannung', 41 + 3 * $i, self::wert('V', 1)];
             $felder['PV' . $i . 'Strom'] = ['f', 'PV ' . $i . ' Strom', 42 + 3 * $i, self::wert('A', 2)];
-            $felder['L' . $i . 'Spannung'] = ['f', 'Wechselrichter L' . $i . ' Spannung', 60 + 3 * $i, self::wert('V', 1)];
-            $felder['L' . $i . 'Strom'] = ['f', 'Wechselrichter L' . $i . ' Strom', 61 + 3 * $i, self::wert('A', 2)];
-            $felder['L' . $i . 'Leistung'] = ['f', 'Wechselrichter L' . $i . ' Leistung', 62 + 3 * $i, self::wert('W')];
+            $felder['L' . $i . 'Spannung'] = ['f', 'L' . $i . ' Spannung', 60 + 3 * $i, self::wert('V', 1)];
+            $felder['L' . $i . 'Strom'] = ['f', 'L' . $i . ' Strom', 61 + 3 * $i, self::wert('A', 2)];
+            $felder['L' . $i . 'Leistung'] = ['f', 'L' . $i . ' Leistung', 62 + 3 * $i, self::wert('W')];
             $felder['Netz' . $i] = ['f', 'Netz L' . $i, 80 + $i, $netz];
         }
         foreach (array_keys(json_decode($this->ReadAttributeString('Akkus'), true) ?: []) as $nr) {
@@ -239,8 +239,10 @@ class EcoFlowPowerOcean extends IPSModuleStrict
         }
         $zaehler = EcoProto::unter($pdata, 30);
         if ($zaehler !== []) {
-            foreach (array_slice($this->floats($zaehler[0], 3), 0, 3) as $i => $watt) {
-                $this->setze('Netz' . ($i + 1), round($watt));
+            $watt = array_slice($this->floats($zaehler[0], 3), 0, 3);
+            // Ohne eigenen Zähler stehen hier nur Nullen
+            foreach (array_filter($watt) !== [] || $this->gibtEs('Netz1') ? $watt : [] as $i => $w) {
+                $this->setze('Netz' . ($i + 1), round($w) + 0.0);
             }
         }
         $i = 0;

@@ -524,7 +524,7 @@ class EcoFlowKonto extends IPSModuleStrict
     {
         return match (true) {
             preg_match('/^(R37|J32|HJ3|HC3|HJ31)/', $sn) === 1 => 'PowerOcean',
-            preg_match('/^(C37|C10)/', $sn) === 1              => 'Ladestation',
+            preg_match('/^(C37|C10|AC31)/', $sn) === 1              => 'Ladestation',
             str_starts_with($sn, 'HW52')                        => 'Steckdose',
             default                                             => 'unbekannt'
         };
@@ -539,12 +539,13 @@ class EcoFlowKonto extends IPSModuleStrict
     {
         $liste = [];
         $bekannt = $this->bekannte();
+        $ueber = json_decode($this->GetBuffer('Ueber'), true) ?: [];
         foreach ($bekannt as $sn => $g) {
-            $liste[] = ['SN' => (string) $sn, 'Name' => $g['Name'], 'Modell' => $g['Modell'], 'Art' => $g['Art'], 'Online' => $g['Online'], 'Ueber' => ''];
+            $liste[] = ['SN' => (string) $sn, 'Name' => $g['Name'], 'Modell' => $g['Modell'], 'Art' => $g['Art'], 'Online' => $g['Online'], 'Ueber' => $ueber[$sn] ?? ''];
         }
-        foreach (json_decode($this->GetBuffer('Ueber'), true) ?: [] as $sn => $ueber) {
+        foreach ($ueber as $sn => $anlage) {
             if (!isset($bekannt[$sn])) {
-                $liste[] = ['SN' => (string) $sn, 'Name' => 'PowerPulse', 'Modell' => 'PowerPulse', 'Art' => 'Ladestation', 'Online' => true, 'Ueber' => $ueber];
+                $liste[] = ['SN' => (string) $sn, 'Name' => 'PowerPulse', 'Modell' => 'PowerPulse', 'Art' => 'Ladestation', 'Online' => true, 'Ueber' => $anlage];
             }
         }
         return $liste;
