@@ -1,0 +1,12 @@
+{
+  "id": "{D7DA8190-AFED-476A-9BBA-7AD7FDC54707}",
+  "name": "EcoFlowLadestation",
+  "type": 3,
+  "vendor": "EcoFlow",
+  "aliases": ["EcoFlow PowerPulse"],
+  "url": "https://github.com/ManyUselessCode/IPS-EcoFlow",
+  "parentRequirements": ["{8C479ED8-F522-4935-AE50-005AA26ECD19}"],
+  "childRequirements": [],
+  "implemented": ["{C418EC96-8975-4C1C-B8C4-D3702929B88C}"],
+  "prefix": "ECOLADE"
+}

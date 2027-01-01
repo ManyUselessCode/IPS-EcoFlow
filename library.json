@@ -1,0 +1,12 @@
+{
+  "id": "{A6B520A5-7DAC-4D7C-AA37-8D5D5F6FA0C7}",
+  "author": "KOSV",
+  "name": "IPS-EcoFlow",
+  "url": "https://github.com/ManyUselessCode/IPS-EcoFlow",
+  "compatibility": {
+    "version": "8.2"
+  },
+  "version": "1.0",
+  "build": 1,
+  "date": 1798847194
+}

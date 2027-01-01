@@ -1,0 +1,7 @@
+{
+  "elements": [
+    { "type": "ValidationTextBox", "name": "SN", "caption": "Seriennummer" }
+  ],
+  "actions": [],
+  "status": [ { "code": 104, "icon": "inactive", "caption": "Seriennummer fehlt, sie steht im EcoFlow Konto" } ]
+}

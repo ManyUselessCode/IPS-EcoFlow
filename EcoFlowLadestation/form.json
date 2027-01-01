@@ -1,0 +1,9 @@
+{
+  "elements": [
+    { "type": "ValidationTextBox", "name": "SN", "caption": "Seriennummer der Ladestation" },
+    { "type": "ValidationTextBox", "name": "PowerOcean", "caption": "Seriennummer des PowerOcean" },
+    { "type": "Label", "caption": "Befehle an die Ladestation laufen immer über den PowerOcean." }
+  ],
+  "actions": [],
+  "status": [ { "code": 104, "icon": "inactive", "caption": "Seriennummer fehlt, sie steht im EcoFlow Konto" } ]
+}

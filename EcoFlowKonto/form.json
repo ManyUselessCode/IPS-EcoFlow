@@ -1,0 +1,26 @@
+{
+  "elements": [
+    { "type": "ValidationTextBox", "name": "EMail", "caption": "E-Mail des EcoFlow-Kontos" },
+    { "type": "PasswordTextBox", "name": "Passwort", "caption": "Passwort" },
+    { "type": "CheckBox", "name": "Schalten", "caption": "Schalten erlauben (aus: nur lesen)" },
+    { "type": "Label", "caption": "Nimm ein Passwort, das du nirgends sonst nutzt: Wer die Symcon-API erreicht, kann es lesen." }
+  ],
+  "actions": [
+    { "type": "Button", "caption": "Geräte neu lesen", "onClick": "IPS_RequestAction($id, 'Geraete', 0);" },
+    {
+      "type": "List", "name": "Liste", "caption": "Geräte des Kontos", "rowCount": 8,
+      "columns": [
+        { "caption": "Name", "name": "Name", "width": "auto" },
+        { "caption": "Modell", "name": "Modell", "width": "200px" },
+        { "caption": "Art", "name": "Art", "width": "120px" },
+        { "caption": "Seriennummer", "name": "SN", "width": "180px" },
+        { "caption": "läuft über", "name": "Ueber", "width": "180px" }
+      ],
+      "values": []
+    }
+  ],
+  "status": [
+    { "code": 104, "icon": "inactive", "caption": "E-Mail und Passwort eintragen" },
+    { "code": 201, "icon": "error", "caption": "EcoFlow lehnt die Zugangsdaten ab. Neuer Versuch erst nach „Übernehmen“" }
+  ]
+}

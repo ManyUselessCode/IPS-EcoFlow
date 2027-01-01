@@ -1,0 +1,12 @@
+{
+  "id": "{C0F6E936-0374-4061-9017-A5F0C4B77153}",
+  "name": "EcoFlowKonto",
+  "type": 2,
+  "vendor": "EcoFlow",
+  "aliases": ["EcoFlow Konto"],
+  "url": "https://github.com/ManyUselessCode/IPS-EcoFlow",
+  "parentRequirements": ["{79827379-F36E-4ADA-8A95-5F8D1DC92FA9}"],
+  "childRequirements": ["{C418EC96-8975-4C1C-B8C4-D3702929B88C}"],
+  "implemented": ["{018EF6B5-AB94-40C6-AA53-46943E824ACF}", "{8C479ED8-F522-4935-AE50-005AA26ECD19}"],
+  "prefix": "ECOKONTO"
+}
