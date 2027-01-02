@@ -76,6 +76,11 @@ trait EcoGeraet
     private function lege(string $ident, array $feld): void
     {
         [$typ, $name, $pos, $darstellung] = $feld;
+        if ($typ === 'i' && isset($darstellung['MAX'])) { // Symcon verlangt den Typ der Variable
+            foreach (['MIN', 'MAX', 'STEP_SIZE'] as $grenze) {
+                $darstellung[$grenze] = (int) $darstellung[$grenze];
+            }
+        }
         match ($typ) {
             'b' => $this->RegisterVariableBoolean($ident, $name, $darstellung, $pos),
             'i' => $this->RegisterVariableInteger($ident, $name, $darstellung, $pos),

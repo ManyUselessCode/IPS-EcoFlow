@@ -76,10 +76,10 @@ class IPSModuleStrict
     protected function RegisterTimer(string $n, int $ms, string $s): void { $this->timer[$n] = $ms; }
     protected function SetTimerInterval(string $n, int $ms): void { $this->timer[$n] = $ms; }
     public function Timer(string $n): int { return $this->timer[$n]; }
-    private function v(string $i, mixed $w): bool { if (isset(Sym::$vars[$this->InstanceID][$i])) { return false; } Sym::$vars[$this->InstanceID][$i] = $w; return true; }
+    private function v(string $i, mixed $w, array|string $d = ''): bool { foreach (['MIN', 'MAX', 'STEP_SIZE'] as $g) { if (isset($d[$g]) && gettype($d[$g]) !== gettype($w)) { throw new Exception("$i: $g hat falschen Typ"); } } if (isset(Sym::$vars[$this->InstanceID][$i])) { return false; } Sym::$vars[$this->InstanceID][$i] = $w; return true; }
     protected function RegisterVariableBoolean(string $i, string $n, array|string $d, int $p): bool { return $this->v($i, false); }
-    protected function RegisterVariableInteger(string $i, string $n, array|string $d, int $p): bool { return $this->v($i, 0); }
-    protected function RegisterVariableFloat(string $i, string $n, array|string $d, int $p): bool { return $this->v($i, 0.0); }
+    protected function RegisterVariableInteger(string $i, string $n, array|string $d, int $p): bool { return $this->v($i, 0, $d); }
+    protected function RegisterVariableFloat(string $i, string $n, array|string $d, int $p): bool { return $this->v($i, 0.0, $d); }
     protected function RegisterVariableString(string $i, string $n, array|string $d, int $p): bool { return $this->v($i, ''); }
     protected function EnableAction(string $i): bool { $this->aktionen[$i] = true; return true; }
     protected function GetValue(string $i): mixed { return Sym::$vars[$this->InstanceID][$i]; }
