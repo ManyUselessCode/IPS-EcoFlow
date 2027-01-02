@@ -203,7 +203,7 @@ class EcoFlowPowerOcean extends IPSModuleStrict
             $this->prozent('Ladestand', $f[5]);
         }
         foreach ([1 => 6, 2 => 7, 3 => 9] as $i => $nr) {
-            if (isset($f[$nr]) || $this->gibtEs('PV' . $i)) {
+            if (isset($f[$nr]) || $this->gibtEs('PV' . $i . 'Spannung')) { // Eingänge kennt das Modul aus dem Herzschlag
                 $this->setze('PV' . $i, $w($nr));
             }
         }
