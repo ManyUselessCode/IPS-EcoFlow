@@ -32,6 +32,9 @@ final class Sym
     public static array $gesendet = []; // an den Socket
     public static array $log = [];
     public static int $id = 10000;
+    public static array $archiv = [];  // Tageswerte
+    public static int $archivAufrufe = 0;
+    public static array $kachel = [];  // an die Visualisierung
     public static ?Closure $beiOeffnen = null;
 }
 
@@ -44,6 +47,15 @@ function IPS_ApplyChanges(int $id): bool { Sym::$status[$id] = Sym::$props[$id][
 function IPS_SemaphoreEnter(string $n, int $ms): bool { return true; }
 function IPS_SemaphoreLeave(string $n): bool { return true; }
 function IPS_GetObjectIDByIdent(string $ident, int $eltern): int|false { return isset(Sym::$vars[$eltern][$ident]) ? 1 : false; }
+
+function IPS_GetInstanceListByModuleID(string $guid): array { return [1]; }
+function AC_GetLoggingStatus(int $a, int $id): bool { return true; }
+function AC_GetAggregationType(int $a, int $id): int { return 1; }
+function AC_GetAggregatedValues(int $a, int $id, int $stufe, int $von, int $bis, int $max): array|false
+{
+    Sym::$archivAufrufe++;
+    return $von === strtotime('today') ? Sym::$archiv : false;
+}
 
 class IPSModuleStrict
 {
@@ -94,6 +106,8 @@ class IPSModuleStrict
     protected function GetBuffer(string $n): string { return $this->puffer[$n] ?? ''; }
     protected function SetBuffer(string $n, string $w): void { $this->puffer[$n] = $w; }
     public function P(string $n, ?string $w = null): string { if ($w !== null) { $this->puffer[$n] = $w; } return $this->puffer[$n] ?? ''; }
+    protected function SetVisualizationType(int $t): void {}
+    protected function UpdateVisualizationValue(string $w): void { Sym::$kachel[] = json_decode($w, true); }
     protected function RegisterMessage(int $s, int $m): void {}
     protected function UnregisterMessage(int $s, int $m): void {}
     protected function GetMessageList(): array { return []; }
@@ -249,6 +263,7 @@ $ein = function (string $sn, string $weg, string $daten) use ($k): void {
 $meldung = fn (int $func, int $cmd, string $pdata, int $src = 96): string => EcoProto::bytes(1, EcoProto::bytes(1, $pdata) . EcoProto::zahl(2, $src) . EcoProto::zahl(8, $func) . EcoProto::zahl(9, $cmd));
 
 // ---- PowerOcean ----
+Sym::$props[1]['Location'] = '{"latitude":52.5,"longitude":13.4}'; // Standort
 $o = new TestOcean();
 Sym::$eltern[$o->InstanceID] = $k->InstanceID;
 IPS_SetProperty($o->InstanceID, 'SN', $OCEAN);
@@ -270,6 +285,26 @@ gleich(w($o, 'Netz'), 0.0, 'weggelassene Null');
 $o->uhr += 1000;
 $ein($OCEAN, 'push', $strom(1000, 0, 3600, 600));
 gleich(w($o, 'SolarEnergie'), 0.1, 'Lücke zählt nicht');
+
+// Kachel
+$werte = fn (): array => end(Sym::$kachel)['werte'];
+gleich([$werte()['solar'], $werte()['netz'], $werte()['batterie'], $werte()['ladestand']], [3600, 0, 600, 55], 'Kachel: Momentanwerte');
+gleich([$werte()['solarHeute'], $werte()['nettoHeute']], [0, 0], 'Kachel: kurz nach Mitternacht null');
+$anzahlKachel = count(Sym::$kachel);
+$aufrufe = Sym::$archivAufrufe;
+$ein($OCEAN, 'push', $strom(1000, 0, 3600, 600));
+gleich([count(Sym::$kachel), Sym::$archivAufrufe], [$anzahlKachel, $aufrufe], 'Kachel: nichts Neues, kein Archivzugriff');
+Sym::$archiv = [['Avg' => 3.7883]];
+$o->P('Heute', json_encode(['zeit' => time() - 61] + json_decode($o->P('Heute'), true)));
+$ein($OCEAN, 'push', $strom(1000, 0, 3600, 600));
+gleich([$werte()['solarHeute'], $werte()['verbrauchHeute'], $werte()['nettoHeute']], [3.79, 3.79, 0], 'Kachel: Tageswerte, Netto = Bezug − Einspeisung');
+$o->P('Heute', json_encode(['tag' => '2000-01-01'] + json_decode($o->P('Heute'), true)));
+$aufrufe = Sym::$archivAufrufe;
+$html = $o->GetVisualizationTile();
+gleich(Sym::$archivAufrufe > $aufrufe, true, 'Kachel: neuer Tag liest neu');
+gleich([substr_count($html, '<script>zeige({'), substr_count($html, '{{FOTO}}')], [1, 0], 'Kachel: Anfangswerte und Foto');
+$nacht = new ReflectionMethod(EcoFlowPowerOcean::class, 'nacht');
+gleich(array_map(fn ($h) => $nacht->invoke($o, gmmktime($h, 0, 0, 1, 2, 2027)), [3, 12, 22]), [true, false, true], 'Kachel: Nacht im Januar');
 
 $ein($OCEAN, 'get', $meldung(96, 8, hex2bin($auf['ems'])));
 gleich(w($o, 'Reserve'), 30, 'Reserve aus echter Meldung');

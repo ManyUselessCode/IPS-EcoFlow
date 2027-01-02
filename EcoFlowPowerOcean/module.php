@@ -14,6 +14,11 @@ class EcoFlowPowerOcean extends IPSModuleStrict
     use EcoGeraet;
 
     private const PLATZHALTER = 4294967295;
+    private const ARCHIV = '{43192F0B-135B-4CE7-A0A7-1475603F3060}';
+    private const STANDORT = '{45E97A63-F870-408A-B259-2933F7EABF74}';
+    /** Wert in der Kachel => Variable */
+    private const KACHEL = ['solar' => 'Solar', 'verbrauch' => 'Verbrauch', 'netz' => 'Netz', 'batterie' => 'Batterie', 'ladestand' => 'Ladestand',
+        'solarHeute' => 'SolarEnergie', 'verbrauchHeute' => 'VerbrauchEnergie', 'nettoHeute' => 'Netzbezug'];
     private const MODI = [0 => 'Eigenverbrauch', 1 => 'Zeittarif', 2 => 'Backup', 3 => 'Test', 4 => 'Netzladen', 5 => 'DRM', 6 => 'Fernsteuerung',
         7 => 'Standby', 8 => 'Akku-Kalibrierung', 9 => 'Zeitplan', 10 => 'Regelenergie', 11 => 'Drittanbieter', 12 => 'KI-Zeitplan', 13 => 'Kraken'];
 
@@ -23,6 +28,7 @@ class EcoFlowPowerOcean extends IPSModuleStrict
         $this->RegisterPropertyString('SN', '');
         $this->RegisterAttributeString('Akkus', '[]');
         $this->erstelle();
+        $this->SetVisualizationType(2); // eigene HTML-Kachel, auch in der großen Ansicht (ab Symcon 9.1)
     }
 
     public function ApplyChanges(): void
@@ -112,6 +118,7 @@ class EcoFlowPowerOcean extends IPSModuleStrict
         switch ($Ident) {
             case 'Pruefen':
                 $this->pruefe(10);
+                $this->kachelAktualisieren(); // Tageswechsel und Dämmerung, auch ohne neue Werte
                 return;
             case 'Arbeitsmodus':
                 if (!in_array((int) $Value, [0, 12], true)) {
@@ -213,6 +220,80 @@ class EcoFlowPowerOcean extends IPSModuleStrict
             'Netzbezug'        => max(0.0, $f[2] ?? 0.0),
             'Einspeisung'      => max(0.0, -($f[2] ?? 0.0))
         ], 120);
+        $this->kachelAktualisieren();
+    }
+
+    // ---- Kachel ----
+
+    public function GetVisualizationTile(): string
+    {
+        $foto = 'data:image/jpeg;base64,' . base64_encode(file_get_contents(__DIR__ . '/haus.jpg'));
+        $daten = json_encode($this->kachelDaten(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE);
+        return str_replace('{{FOTO}}', $foto, file_get_contents(__DIR__ . '/kachel.html')) . '<script>zeige(' . $daten . ');</script>';
+    }
+
+    private function kachelAktualisieren(): void
+    {
+        $daten = json_encode($this->kachelDaten());
+        if ($daten !== $this->GetBuffer('Kachel')) {
+            $this->SetBuffer('Kachel', $daten);
+            $this->UpdateVisualizationValue($daten);
+        }
+    }
+
+    private function kachelDaten(): array
+    {
+        $heute = $this->heute();
+        $werte = $ids = [];
+        foreach (self::KACHEL as $name => $ident) {
+            $ids[$name] = (int) @IPS_GetObjectIDByIdent($ident, $this->InstanceID);
+            $werte[$name] = array_key_exists($name, $heute) ? $heute[$name] : ($this->gibtEs($ident) ? $this->GetValue($ident) : null);
+        }
+        return ['ids' => $ids, 'werte' => $werte, 'nacht' => $this->nacht(time())];
+    }
+
+    /** Dunkel ist es außerhalb der bürgerlichen Dämmerung am Standort von Symcon. */
+    private function nacht(int $jetzt): bool
+    {
+        $standort = IPS_GetInstanceListByModuleID(self::STANDORT)[0] ?? 0;
+        $ort = $standort === 0 ? null : json_decode((string) IPS_GetProperty($standort, 'Location'), true);
+        if (!isset($ort['latitude'], $ort['longitude'])) {
+            return false;
+        }
+        $sonne = date_sun_info($jetzt, (float) $ort['latitude'], (float) $ort['longitude']);
+        $von = $sonne['civil_twilight_begin'];
+        $bis = $sonne['civil_twilight_end'];
+        return is_int($von) && is_int($bis) && ($jetzt < $von || $jetzt > $bis);
+    }
+
+    /** Energien seit Mitternacht aus dem Archiv, höchstens einmal pro Minute gelesen. Netto = Bezug − Einspeisung. */
+    private function heute(): array
+    {
+        $jetzt = time();
+        $stand = json_decode($this->GetBuffer('Heute'), true) ?: [];
+        if (($stand['tag'] ?? '') !== date('Y-m-d', $jetzt) || $jetzt - $stand['zeit'] >= 60) {
+            $bezug = $this->tagessumme('Netzbezug', $jetzt);
+            $einspeisung = $this->tagessumme('Einspeisung', $jetzt);
+            $stand = ['tag' => date('Y-m-d', $jetzt), 'zeit' => $jetzt, 'werte' => [
+                'solarHeute'     => $this->tagessumme('SolarEnergie', $jetzt),
+                'verbrauchHeute' => $this->tagessumme('VerbrauchEnergie', $jetzt),
+                'nettoHeute'     => $bezug === null || $einspeisung === null ? null : round($bezug - $einspeisung, 2)
+            ]];
+            $this->SetBuffer('Heute', json_encode($stand));
+        }
+        return $stand['werte'];
+    }
+
+    /** Zuwachs eines Zählers seit Mitternacht, null ohne Aufzeichnung als Zähler. */
+    private function tagessumme(string $ident, int $jetzt): ?float
+    {
+        $archiv = IPS_GetInstanceListByModuleID(self::ARCHIV)[0] ?? 0;
+        $id = @IPS_GetObjectIDByIdent($ident, $this->InstanceID);
+        if ($archiv === 0 || $id === false || !AC_GetLoggingStatus($archiv, $id) || AC_GetAggregationType($archiv, $id) !== 1) {
+            return null;
+        }
+        $tage = @AC_GetAggregatedValues($archiv, $id, 1, strtotime('today', $jetzt), $jetzt, 0);
+        return is_array($tage) ? round(array_sum(array_column($tage, 'Avg')), 2) : null; // kurz nach Mitternacht noch leer = 0
     }
 
     private function herzschlag(string $pdata): void

@@ -1,0 +1,114 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { color: var(--content-color, inherit); padding: 48px 10px 10px; /* oben steht der Titel der Kachel */ display: flex; flex-direction: column; gap: 8px; }
+  button { font: inherit; color: inherit; border: 0; text-align: left; cursor: pointer; touch-action: manipulation; white-space: nowrap; }
+  button:focus-visible { outline: 2px solid var(--accent-color, #2f7fd1); outline-offset: 1px; }
+  #platz { flex: 1 1 0; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; }
+  /* das Bild behält sein Seitenverhältnis, damit Schilder und Leitungen auf dem Haus bleiben */
+  #bild { position: relative; width: min(100cqw, 177.78cqh); aspect-ratio: 1360 / 765; overflow: hidden; border-radius: 10px; container-type: inline-size; }
+  #bild img, #bild svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #nacht { position: absolute; inset: 0; background: #1a2450; mix-blend-mode: multiply; opacity: 0; transition: opacity .8s; }
+  .nacht #nacht { opacity: .86; }
+  .gl { fill: #ffb648; opacity: 0; transition: opacity .8s; mix-blend-mode: screen; }
+  .nacht .gl { opacity: .5; }
+  .pv { transition: filter .8s; }
+  .nacht .pv { filter: brightness(.35); }
+  .z { fill: none; stroke: #7fa6d6; stroke-width: .8; opacity: .7; }
+  .ln { fill: none; stroke: #10151c; stroke-opacity: .45; stroke-width: 8; stroke-linejoin: round; stroke-linecap: round; }
+  .fl { display: none; fill: none; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: .1 34; animation: lauf 1s linear infinite; }
+  @keyframes lauf { from { stroke-dashoffset: 34.1; } to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .fl { animation: none; } }
+  .s { position: absolute; background: rgba(18, 23, 30, .78); color: #fff; border-radius: 1.6cqw; padding: 1.1cqw 1.8cqw; font-size: clamp(9px, 2.3cqw, 20px); line-height: 1.3; }
+  .s b { display: block; font-size: 1.3em; font-weight: 600; }
+  .s span { color: #c8d0da; }
+  #heute { flex: none; display: grid; grid-template-columns: 1fr 1fr minmax(max-content, 1fr); gap: 8px; }
+  #heute button { background: rgba(128, 128, 128, .15); border-radius: 10px; padding: 6px clamp(6px, 1.6vw, 12px); font-size: clamp(10px, 2.9vw, 14px); overflow: hidden; }
+  #heute span { opacity: .75; }
+  #heute b { font-size: 1.35em; font-weight: 600; }
+  #heute span { display: block; }
+  #heute i { font-style: normal; opacity: .75; }
+</style>
+<div id="platz"><div id="bild">
+<!-- Foto: Tyrone Sanders, Unsplash. Ein anderes Foto ersetzt haus.jpg (1360 x 765), dazu unten die Leitungen, Fenster und PV anpassen. -->
+<img alt="" src="{{FOTO}}"><div id="nacht"></div>
+<svg viewBox="0 0 1360 765" aria-hidden="true"><defs><linearGradient id="pv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b5a9c"/><stop offset="1" stop-color="#0d2547"/></linearGradient></defs>
+<rect class="gl" x="249" y="434" width="117" height="84"/>
+<rect class="gl" x="481" y="308" width="40" height="80"/>
+<rect class="gl" x="579" y="318" width="19" height="66"/>
+<rect class="gl" x="679" y="311" width="103" height="68"/>
+<rect class="gl" x="677" y="458" width="102" height="80"/>
+<rect class="gl" x="821" y="469" width="119" height="83"/>
+<rect class="gl" x="1013" y="485" width="23" height="55"/>
+<rect class="gl" x="556" y="465" width="65" height="93"/>
+<rect class="gl" x="483" y="449" width="39" height="64"/>
+<g class="pv"><polygon points="353.2,210.9 379.7,210.9 370.8,245.8 343.5,245.8" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="362.0,210.9 352.6,245.8" class="z"/><polyline points="370.8,210.9 361.7,245.8" class="z"/><polyline points="350.8,219.7 377.5,219.7" class="z"/><polyline points="348.3,228.4 375.3,228.4" class="z"/><polyline points="345.9,237.1 373.0,237.1" class="z"/><polygon points="381.3,210.9 407.8,210.9 399.8,245.8 372.5,245.8" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="390.1,210.9 381.6,245.8" class="z"/><polyline points="399.0,210.9 390.7,245.8" class="z"/><polyline points="379.1,219.7 405.8,219.7" class="z"/><polyline points="376.9,228.4 403.8,228.4" class="z"/><polyline points="374.7,237.1 401.8,237.1" class="z"/><polygon points="409.4,210.9 436.0,210.9 428.7,245.8 401.4,245.8" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="418.3,210.9 410.5,245.8" class="z"/><polyline points="427.1,210.9 419.6,245.8" class="z"/><polyline points="407.4,219.7 434.1,219.7" class="z"/><polyline points="405.4,228.4 432.3,228.4" class="z"/><polyline points="403.4,237.1 430.5,237.1" class="z"/><polygon points="437.6,210.9 464.1,210.9 457.6,245.8 430.4,245.8" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="446.4,210.9 439.5,245.8" class="z"/><polyline points="455.3,210.9 448.6,245.8" class="z"/><polyline points="435.8,219.7 462.5,219.7" class="z"/><polyline points="434.0,228.4 460.9,228.4" class="z"/><polyline points="432.2,237.1 459.3,237.1" class="z"/><polygon points="342.6,249.2 370.0,249.2 361.1,284.1 333.0,284.1" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="351.7,249.2 342.4,284.1" class="z"/><polyline points="360.8,249.2 351.7,284.1" class="z"/><polyline points="340.2,257.9 367.7,257.9" class="z"/><polyline points="337.8,266.6 365.5,266.6" class="z"/><polyline points="335.4,275.3 363.3,275.3" class="z"/><polygon points="371.6,249.2 399.0,249.2 390.9,284.1 362.8,284.1" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="380.7,249.2 372.2,284.1" class="z"/><polyline points="389.9,249.2 381.5,284.1" class="z"/><polyline points="369.4,257.9 397.0,257.9" class="z"/><polyline points="367.2,266.6 394.9,266.6" class="z"/><polyline points="365.0,275.3 392.9,275.3" class="z"/><polygon points="400.6,249.2 428.0,249.2 420.7,284.1 392.6,284.1" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="409.8,249.2 402.0,284.1" class="z"/><polyline points="418.9,249.2 411.4,284.1" class="z"/><polyline points="398.6,257.9 426.2,257.9" class="z"/><polyline points="396.6,266.6 424.4,266.6" class="z"/><polyline points="394.6,275.3 422.6,275.3" class="z"/><polygon points="429.7,249.2 457.0,249.2 450.6,284.1 422.4,284.1" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="438.8,249.2 431.8,284.1" class="z"/><polyline points="447.9,249.2 441.2,284.1" class="z"/><polyline points="427.9,257.9 455.4,257.9" class="z"/><polyline points="426.1,266.6 453.8,266.6" class="z"/><polyline points="424.2,275.3 452.2,275.3" class="z"/><polygon points="488.3,184.1 513.9,184.1 506.4,231.2 479.7,231.2" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="496.9,184.1 488.6,231.2" class="z"/><polyline points="505.4,184.1 497.5,231.2" class="z"/><polyline points="486.2,195.8 512.0,195.8" class="z"/><polyline points="484.0,207.6 510.2,207.6" class="z"/><polyline points="481.9,219.4 508.3,219.4" class="z"/><polygon points="515.5,184.1 541.1,184.1 534.8,231.2 508.1,231.2" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="524.1,184.1 517.0,231.2" class="z"/><polyline points="532.6,184.1 525.9,231.2" class="z"/><polyline points="513.7,195.8 539.5,195.8" class="z"/><polyline points="511.8,207.6 537.9,207.6" class="z"/><polyline points="509.9,219.4 536.3,219.4" class="z"/><polygon points="542.7,184.1 568.3,184.1 563.1,231.2 536.4,231.2" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="551.3,184.1 545.3,231.2" class="z"/><polyline points="559.8,184.1 554.2,231.2" class="z"/><polyline points="541.2,195.8 567.0,195.8" class="z"/><polyline points="539.6,207.6 565.7,207.6" class="z"/><polyline points="538.0,219.4 564.4,219.4" class="z"/><polygon points="569.9,184.1 595.5,184.1 591.5,231.2 564.8,231.2" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="578.5,184.1 573.7,231.2" class="z"/><polyline points="587.0,184.1 582.6,231.2" class="z"/><polyline points="568.6,195.8 594.5,195.8" class="z"/><polyline points="567.4,207.6 593.5,207.6" class="z"/><polyline points="566.1,219.4 592.5,219.4" class="z"/><polygon points="478.9,235.8 505.7,235.8 498.7,279.5 470.9,279.5" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="487.8,235.8 480.1,279.5" class="z"/><polyline points="496.7,235.8 489.4,279.5" class="z"/><polyline points="476.9,246.7 503.9,246.7" class="z"/><polyline points="474.9,257.6 502.2,257.6" class="z"/><polyline points="472.9,268.6 500.4,268.6" class="z"/><polygon points="507.3,235.8 534.1,235.8 528.2,279.5 500.4,279.5" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="516.3,235.8 509.7,279.5" class="z"/><polyline points="525.2,235.8 519.0,279.5" class="z"/><polyline points="505.6,246.7 532.7,246.7" class="z"/><polyline points="503.9,257.6 531.2,257.6" class="z"/><polyline points="502.2,268.6 529.7,268.6" class="z"/><polygon points="789.7,205.9 818.4,205.9 825.4,246.0 795.2,246.0" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="799.3,205.9 805.3,246.0" class="z"/><polyline points="808.8,205.9 815.4,246.0" class="z"/><polyline points="791.1,215.9 820.2,215.9" class="z"/><polyline points="792.5,225.9 821.9,225.9" class="z"/><polyline points="793.8,236.0 823.7,236.0" class="z"/><polygon points="820.0,205.9 848.7,205.9 857.4,246.0 827.1,246.0" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="829.6,205.9 837.2,246.0" class="z"/><polyline points="839.1,205.9 847.3,246.0" class="z"/><polyline points="821.8,215.9 850.9,215.9" class="z"/><polyline points="823.6,225.9 853.0,225.9" class="z"/><polyline points="825.4,236.0 855.2,236.0" class="z"/><polygon points="850.3,205.9 879.0,205.9 889.3,246.0 859.1,246.0" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="859.9,205.9 869.2,246.0" class="z"/><polyline points="869.4,205.9 879.3,246.0" class="z"/><polyline points="852.5,215.9 881.6,215.9" class="z"/><polyline points="854.7,225.9 884.1,225.9" class="z"/><polyline points="856.9,236.0 886.7,236.0" class="z"/><polygon points="880.6,205.9 909.3,205.9 921.3,246.0 891.0,246.0" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="890.1,205.9 901.1,246.0" class="z"/><polyline points="899.7,205.9 911.2,246.0" class="z"/><polyline points="883.2,215.9 912.3,215.9" class="z"/><polyline points="885.8,225.9 915.3,225.9" class="z"/><polyline points="888.4,236.0 918.3,236.0" class="z"/><polygon points="910.9,205.9 939.5,205.9 953.2,246.0 923.0,246.0" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="920.4,205.9 933.1,246.0" class="z"/><polyline points="930.0,205.9 943.1,246.0" class="z"/><polyline points="913.9,215.9 943.0,215.9" class="z"/><polyline points="916.9,225.9 946.4,225.9" class="z"/><polyline points="920.0,236.0 949.8,236.0" class="z"/><polygon points="827.8,250.0 858.2,250.0 866.9,290.1 835.0,290.1" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="838.0,250.0 845.6,290.1" class="z"/><polyline points="848.1,250.0 856.3,290.1" class="z"/><polyline points="829.6,260.0 860.4,260.0" class="z"/><polyline points="831.4,270.1 862.6,270.1" class="z"/><polyline points="833.2,280.1 864.8,280.1" class="z"/><polygon points="859.9,250.0 890.3,250.0 900.7,290.1 868.7,290.1" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="870.1,250.0 879.4,290.1" class="z"/><polyline points="880.2,250.0 890.0,290.1" class="z"/><polyline points="862.1,260.0 892.9,260.0" class="z"/><polyline points="864.3,270.1 895.5,270.1" class="z"/><polyline points="866.5,280.1 898.1,280.1" class="z"/><polygon points="892.1,250.0 922.4,250.0 934.5,290.1 902.5,290.1" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="902.2,250.0 913.2,290.1" class="z"/><polyline points="912.3,250.0 923.8,290.1" class="z"/><polyline points="894.7,260.0 925.5,260.0" class="z"/><polyline points="897.3,270.1 928.5,270.1" class="z"/><polyline points="899.9,280.1 931.5,280.1" class="z"/><polygon points="924.2,250.0 954.6,250.0 968.2,290.1 936.3,290.1" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="934.3,250.0 946.9,290.1" class="z"/><polyline points="944.4,250.0 957.6,290.1" class="z"/><polyline points="927.2,260.0 958.0,260.0" class="z"/><polyline points="930.2,270.1 961.4,270.1" class="z"/><polyline points="933.2,280.1 964.8,280.1" class="z"/><polygon points="960.6,216.1 987.2,216.1 998.7,251.8 971.1,251.8" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="969.4,216.1 980.3,251.8" class="z"/><polyline points="978.3,216.1 989.5,251.8" class="z"/><polyline points="963.2,225.0 990.0,225.0" class="z"/><polyline points="965.8,233.9 992.9,233.9" class="z"/><polyline points="968.4,242.8 995.8,242.8" class="z"/><polygon points="988.8,216.1 1015.3,216.1 1027.9,251.8 1000.3,251.8" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="997.6,216.1 1009.5,251.8" class="z"/><polyline points="1006.5,216.1 1018.7,251.8" class="z"/><polyline points="991.7,225.0 1018.5,225.0" class="z"/><polyline points="994.6,233.9 1021.6,233.9" class="z"/><polyline points="997.4,242.8 1024.8,242.8" class="z"/><polygon points="1017.0,216.1 1043.5,216.1 1057.2,251.8 1029.6,251.8" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="1025.8,216.1 1038.8,251.8" class="z"/><polyline points="1034.7,216.1 1048.0,251.8" class="z"/><polyline points="1020.1,225.0 1047.0,225.0" class="z"/><polyline points="1023.3,233.9 1050.4,233.9" class="z"/><polyline points="1026.4,242.8 1053.8,242.8" class="z"/><polygon points="972.1,255.2 999.8,255.2 1011.3,290.9 982.5,290.9" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="981.3,255.2 992.1,290.9" class="z"/><polyline points="990.5,255.2 1001.7,290.9" class="z"/><polyline points="974.7,264.2 1002.7,264.2" class="z"/><polyline points="977.3,273.1 1005.5,273.1" class="z"/><polyline points="979.9,282.0 1008.4,282.0" class="z"/><polygon points="1001.5,255.2 1029.2,255.2 1041.8,290.9 1013.0,290.9" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="1010.7,255.2 1022.6,290.9" class="z"/><polyline points="1019.9,255.2 1032.2,290.9" class="z"/><polyline points="1004.4,264.2 1032.3,264.2" class="z"/><polyline points="1007.2,273.1 1035.5,273.1" class="z"/><polyline points="1010.1,282.0 1038.6,282.0" class="z"/><polygon points="1030.8,255.2 1058.5,255.2 1072.2,290.9 1043.5,290.9" fill="url(#pv)" stroke="#c9d3de" stroke-width="1"/><polyline points="1040.1,255.2 1053.1,290.9" class="z"/><polyline points="1049.3,255.2 1062.7,290.9" class="z"/><polyline points="1034.0,264.2 1062.0,264.2" class="z"/><polyline points="1037.2,273.1 1065.4,273.1" class="z"/><polyline points="1040.3,282.0 1068.8,282.0" class="z"/></g><path d="M455 262 V396 L443 436 V522 H369 V540" class="ln"/><path id="f_s" d="M455 262 V396 L443 436 V522 H369 V540" class="fl" stroke="#ffd23f"/><path d="M480 765 C480 690 369 690 369 582" class="ln"/><path id="f_n" d="M480 765 C480 690 369 690 369 582" class="fl" stroke="#3cc0ff"/><path d="M350 562 H312" class="ln"/><path id="f_b" d="M350 562 H312" class="fl" stroke="#62f07a"/><path d="M388 562 H556" class="ln"/><path id="f_h" d="M388 562 H556" class="fl" stroke="#ffffff"/>
+<rect x="350" y="540" width="38" height="44" rx="5" fill="#dfe4ea" stroke="#2a313b" stroke-width="2"/><circle cx="369" cy="553" r="4" fill="#3ecf52"/>
+<rect x="260" y="534" width="52" height="88" rx="7" fill="#dfe4ea" stroke="#2a313b" stroke-width="2"/><rect x="267" y="542" width="38" height="72" rx="5" fill="#2a313b"/><rect id="akku" x="270" width="32" rx="3" fill="#3ecf52"/>
+</svg>
+<button class="s" id="solar" style="left:1.5%;top:2.5%"><span>Solar</span><b>–</b></button>
+<button class="s" id="verbrauch" style="left:47%;top:58%"><span>Hausverbrauch</span><b>–</b></button>
+<button class="s" id="netz" style="left:37%;bottom:3%"><span>Stromnetz</span><b>–</b></button>
+<button class="s" id="batterie" style="left:1.5%;bottom:3%"><span>Batterie</span><b>–</b></button>
+</div></div>
+<div id="heute">
+<button id="solarHeute"><span>Solar heute</span><b>–</b></button>
+<button id="verbrauchHeute"><span>Verbrauch heute</span><b>–</b></button>
+<button id="nettoHeute"><span>Netto heute</span><i></i><b>–</b></button>
+</div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const zahl = (w, stellen) => w.toLocaleString('de-DE', { minimumFractionDigits: stellen, maximumFractionDigits: stellen });
+  const leistung = (w) => { const b = Math.round(Math.abs(w)); return b >= 1000 ? zahl(b / 1000, 1) + ' kW' : b + ' W'; };
+  // Plus und Minus als Wort, bei 0 nur der Name
+  const richtung = (name, w, plus, minus) => name + (!w || Math.round(w) === 0 ? '' : ' (' + (w > 0 ? plus : minus) + ')');
+  const gibt = (w) => typeof w === 'number';
+  let ids = {};
+
+  function schild(id, name, wert) {
+    $(id).querySelector('span').textContent = name;
+    $(id).querySelector('b').textContent = wert;
+  }
+
+  // Punkte laufen in Stromrichtung, schneller bei mehr Leistung. In Stufen, damit sie nicht bei jedem Wert springen.
+  function fluss(id, w) {
+    const e = $(id), an = gibt(w) && Math.round(Math.abs(w)) >= 10;
+    e.style.display = an ? 'inline' : 'none';
+    if (!an) return;
+    const dauer = Math.max(.4, 1.6 - Math.round(Math.abs(w) / 700) * .2).toFixed(1) + 's';
+    const lauf = w < 0 ? 'reverse' : 'normal';
+    if (e.style.animationDuration !== dauer) e.style.animationDuration = dauer;
+    if (e.style.animationDirection !== lauf) e.style.animationDirection = lauf;
+  }
+
+  function zeige(daten) {
+    const w = daten.werte;
+    ids = daten.ids;
+    const p = (x) => gibt(x) ? leistung(x) : '–';
+    const kwh = (x) => gibt(x) ? zahl(Math.abs(x), 1) + ' kWh' : '–';
+    schild('solar', 'Solar', p(w.solar));
+    schild('verbrauch', 'Hausverbrauch', p(w.verbrauch));
+    schild('netz', richtung('Stromnetz', w.netz, 'Bezug', 'Einspeisung'), p(w.netz));
+    schild('batterie', richtung('Batterie', w.batterie, 'Laden', 'Entladen'), p(w.batterie) + (gibt(w.ladestand) ? ' · ' + zahl(w.ladestand, 0) + ' %' : ''));
+    schild('solarHeute', 'Solar heute', kwh(w.solarHeute));
+    schild('verbrauchHeute', 'Verbrauch heute', kwh(w.verbrauchHeute));
+    schild('nettoHeute', 'Netto heute', kwh(w.nettoHeute));
+    $('nettoHeute').querySelector('i').textContent = w.nettoHeute <= -0.05 ? '(Einspeisung) ' : '';
+    fluss('f_s', w.solar);
+    fluss('f_h', w.verbrauch);
+    fluss('f_n', w.netz);
+    fluss('f_b', w.batterie);
+    const hoehe = 66 * (gibt(w.ladestand) ? w.ladestand : 0) / 100;
+    $('akku').setAttribute('height', hoehe);
+    $('akku').setAttribute('y', 611 - hoehe);
+    $('bild').classList.toggle('nacht', daten.nacht === true);
+  }
+  // Nachrichten des Moduls (UpdateVisualizationValue)
+  function handleMessage(nachricht) { zeige(JSON.parse(nachricht)); }
+
+  for (const e of document.querySelectorAll('button')) {
+    e.onclick = () => { if (ids[e.id]) openObject(ids[e.id]); }; // Verlauf der Variable
+  }
+</script>
