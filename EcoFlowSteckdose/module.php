@@ -74,8 +74,8 @@ class EcoFlowSteckdose extends IPSModuleStrict
         $this->setze('Schalter', $zahl(11));
         $watt = $zahl(11) === 0 ? 0.0 : $teil(10, 10, 1);
         $this->setze('Leistung', $watt);
-        $this->setze('Spannung', $teil(9, 1, 0));
-        $this->setze('Strom', $teil(8, 1000, 2));
+        $this->setze('Spannung', $zahl(9) === 0 ? null : $teil(9, 1, 0)); // kurze Nullen sind keine Messung
+        $this->setze('Strom', $watt === 0.0 ? 0.0 : $teil(8, 1000, 2)); // der Strom kommt selten und bleibt sonst stehen
         $this->setze('Frequenz', $teil(7, 1, 0));
         $this->setze('Temperatur', $teil(6, 1, 0));
         $this->setze('LED', $zahl(12) === null ? null : min(100, (int) round($zahl(12) * 100 / 1023)));

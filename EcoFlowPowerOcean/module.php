@@ -218,16 +218,12 @@ class EcoFlowPowerOcean extends IPSModuleStrict
     private function herzschlag(string $pdata): void
     {
         $f = EcoProto::werte($pdata);
-        if (isset($f[1])) {
-            $this->setze('Restenergie', round($f[1] / 1000, 2));
-        }
         if (isset($f[11])) {
             $this->setze('Frequenz', round($f[11], 2));
         }
         if (isset($f[81])) {
             $this->setze('Temperatur', round($f[81], 1));
         }
-        $this->setze('AkkuAnzahl', $f[58] ?? null);
         $this->setze('Arbeitsmodus', isset(self::MODI[$f[108] ?? -1]) ? $f[108] : null);
         foreach ([1 => 12, 2 => 13, 3 => 14] as $i => $nr) {
             if (is_string($f[$nr] ?? null)) {
@@ -273,6 +269,7 @@ class EcoFlowPowerOcean extends IPSModuleStrict
     private function akkus(string $pdata): void
     {
         $bekannt = json_decode($this->ReadAttributeString('Akkus'), true) ?: [];
+        $rest = $anzahl = 0;
         foreach (EcoProto::unter($pdata, 1) as $meldung) {
             $f = EcoProto::werte($meldung);
             $sn = is_string($f[16] ?? null) ? $f[16] : '';
@@ -286,6 +283,8 @@ class EcoFlowPowerOcean extends IPSModuleStrict
                 $this->WriteAttributeString('Akkus', json_encode($bekannt));
             }
             $a = 'Akku' . ($nr + 1);
+            $anzahl++;
+            $rest += $f[54] ?? 0;
             $rund = function (string $ident, int $feld, int $stellen, float $teiler = 1) use ($a, $f): void {
                 if (isset($f[$feld])) {
                     $this->setze($a . $ident, round($f[$feld] / $teiler, $stellen));
@@ -307,6 +306,11 @@ class EcoFlowPowerOcean extends IPSModuleStrict
             $this->energie($a . 'Entladen', $f[66] ?? null);
             $this->setze($a . 'Fehler', $f[13] ?? null);
         }
+        // Die Anlage meldet im Herzschlag 0 für beides, deshalb aus den Akkus
+        if ($anzahl === count($bekannt) && $rest > 0) {
+            $this->setze('Restenergie', round($rest / 1000, 2));
+        }
+        $this->setze('AkkuAnzahl', $anzahl > 0 ? $anzahl : null);
     }
 
     private function energie(string $ident, mixed $wh): void

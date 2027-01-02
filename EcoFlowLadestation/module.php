@@ -164,7 +164,7 @@ class EcoFlowLadestation extends IPSModuleStrict
                 '209/8'  => $this->eins(EcoProto::werte($pdata)),
                 '241/3'  => $this->ueberOcean($pdata),
                 '241/33' => $this->ueberOceanLeistung($pdata),
-                default  => false
+                default  => $d['Func'] === 209 && str_contains($pdata, $this->sn()) // nur ein Lebenszeichen
             };
         } else {
             return '';
